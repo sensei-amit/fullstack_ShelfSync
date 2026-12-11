@@ -181,7 +181,7 @@ export default function RegisterPage() {
                     onChange={(e) =>
                       setUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase())
                     }
-                    placeholder="cashier_handle"
+                    placeholder={isAdmin ? 'admin_handle' : 'cashier_handle'}
                     className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white/90 dark:bg-slate-950/90 py-2.5 pl-10 pr-3 font-mono text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                   />
                 </div>
