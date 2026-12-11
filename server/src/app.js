@@ -23,6 +23,8 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
+const shelfSyncVercelOrigin = /^https:\/\/fullstackshelfsync[a-z0-9-]*\.vercel\.app$/i;
+
 app.use(
   helmet({
     crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
@@ -31,7 +33,8 @@ app.use(
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ''))) {
+      const normalized = origin?.replace(/\/+$/, '');
+      if (!normalized || allowedOrigins.includes(normalized) || shelfSyncVercelOrigin.test(normalized)) {
         return callback(null, true);
       }
       return callback(null, false);
