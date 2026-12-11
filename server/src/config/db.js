@@ -34,24 +34,42 @@ function hasExplicitDbPath(uri) {
   }
 }
 
+const cached = globalThis.__shelfSyncDb ?? (globalThis.__shelfSyncDb = { conn: null, promise: null });
+
 export async function connectDB() {
+  if (cached.conn && mongoose.connection.readyState === 1) {
+    return cached.conn;
+  }
+
   const uri = process.env.MONGODB_URI;
   const validationError = validateMongoUri(uri);
 
   if (validationError) {
     console.error(`\n[ShelfSync DB Error] ${validationError}`);
     console.error('Please paste a valid MongoDB connection string into server/.env (MONGODB_URI=...) and restart the server.\n');
+    if (process.env.VERCEL) {
+      throw new Error(validationError);
+    }
     process.exit(1);
   }
 
   try {
-    const options = hasExplicitDbPath(uri) ? {} : { dbName: 'shelfsync' };
-    const conn = await mongoose.connect(uri, options);
-    console.log(`[ShelfSync DB] Connected to MongoDB (${conn.connection.host}/${conn.connection.name})`);
-    return conn;
+    if (!cached.promise) {
+      const options = hasExplicitDbPath(uri) ? {} : { dbName: 'shelfsync' };
+      cached.promise = mongoose.connect(uri, options).then((conn) => {
+        console.log(`[ShelfSync DB] Connected to MongoDB (${conn.connection.host}/${conn.connection.name})`);
+        return conn;
+      });
+    }
+    cached.conn = await cached.promise;
+    return cached.conn;
   } catch (err) {
+    cached.promise = null;
     console.error(`\n[ShelfSync DB Error] Could not connect to MongoDB: ${err.message}`);
     console.error('Verify your network access and MONGODB_URI in server/.env.\n');
+    if (process.env.VERCEL) {
+      throw err;
+    }
     process.exit(1);
   }
 }

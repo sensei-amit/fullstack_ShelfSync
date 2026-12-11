@@ -12,8 +12,11 @@ import excelRoutes from './routes/excelRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
 import supplierRoutes from './routes/supplierRoutes.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
+import { connectDB } from './config/db.js';
 
 const app = express();
+
+app.set('trust proxy', 1);
 
 app.use(helmet());
 app.use(
@@ -41,6 +44,17 @@ app.use('/api', apiLimiter);
 app.get('/api/health', (_req, res) => {
   res.json({ success: true, status: 'ok', service: 'shelfsync-api' });
 });
+
+if (process.env.VERCEL) {
+  app.use('/api', async (_req, _res, next) => {
+    try {
+      await connectDB();
+      next();
+    } catch (err) {
+      next(err);
+    }
+  });
+}
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRouter);
