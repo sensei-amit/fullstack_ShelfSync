@@ -1,0 +1,192 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Fira Sans', system-ui, sans-serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Light & Dark OLED mesh backdrops so frosted glass panels have tonal variation */
+.shelfsync-backdrop {
+  background-color: #f1f5f9;
+  background-image:
+    radial-gradient(620px circle at 14% 12%, rgba(16, 185, 129, 0.14), transparent 62%),
+    radial-gradient(540px circle at 88% 18%, rgba(14, 165, 233, 0.12), transparent 60%),
+    radial-gradient(680px circle at 52% 94%, rgba(99, 102, 241, 0.1), transparent 65%);
+}
+
+.dark .shelfsync-backdrop {
+  background-color: #020617;
+  background-image:
+    radial-gradient(620px circle at 14% 12%, rgba(34, 197, 94, 0.11), transparent 62%),
+    radial-gradient(540px circle at 88% 18%, rgba(56, 189, 248, 0.08), transparent 60%),
+    radial-gradient(680px circle at 52% 94%, rgba(16, 185, 129, 0.07), transparent 65%);
+}
+
+/* Glassmorphism tiers matching workspace SKILL.md (light & dark) */
+.glass-chrome {
+  --glass-fill: rgba(255, 255, 255, 0.62);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(170%);
+  box-shadow:
+    0 4px 16px -4px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06);
+}
+.dark .glass-chrome {
+  --glass-fill: rgba(10, 15, 30, 0.72);
+  box-shadow:
+    0 4px 16px -4px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+
+.glass-card {
+  --glass-fill: rgba(255, 255, 255, 0.72);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.05),
+    0 12px 32px -8px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+}
+.dark .glass-card {
+  --glass-fill: rgba(14, 18, 35, 0.68);
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.3),
+    0 16px 40px -8px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.glass-modal {
+  --glass-fill: rgba(255, 255, 255, 0.88);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(34px) saturate(140%);
+  backdrop-filter: blur(34px) saturate(140%);
+  box-shadow:
+    0 24px 64px -12px rgba(15, 23, 42, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+}
+.dark .glass-modal {
+  --glass-fill: rgba(14, 18, 35, 0.86);
+  box-shadow:
+    0 24px 64px -12px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* Subtle static SVG grain for frosted panels */
+.glass-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-chrome,
+  .glass-card,
+  .glass-modal {
+    background: rgba(255, 255, 255, 0.95);
+  }
+  .dark .glass-chrome,
+  .dark .glass-card,
+  .dark .glass-modal {
+    background: rgba(14, 18, 35, 0.95);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-chrome,
+  .glass-card,
+  .glass-modal {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(255, 255, 255);
+  }
+  .dark .glass-chrome,
+  .dark .glass-card,
+  .dark .glass-modal {
+    background: rgb(14, 18, 35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Thermal Receipt Print CSS (58mm & 80mm) — strip all modal boxes, shadows, and outer padding */
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-container,
+  .print-modal-shell,
+  .print-receipt-wrap {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    overflow: visible !important;
+  }
+
+  #thermal-receipt {
+    margin: 0 !important;
+    padding: 2mm !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    overflow: hidden !important;
+  }
+
+  #thermal-receipt[data-paper='58mm'] {
+    width: 58mm !important;
+    max-width: 58mm !important;
+    font-size: 9px !important;
+  }
+
+  #thermal-receipt[data-paper='80mm'] {
+    width: 80mm !important;
+    max-width: 80mm !important;
+    font-size: 11px !important;
+  }
+}
